@@ -27,11 +27,11 @@ public static class CollectibleAttributeExtensions
     {
         if (attributes == null) return false;
 
-        if (stack is not ItemStack || !attributes.KeyExists(ARL_ATTRIBUTES_KEY) || attributeKey == ARL_ATTRIBUTES_KEY)
-        {
-            return attributes.KeyExists(attributeKey);
-        }
-        return GetAttribute(attributes, attributeKey, stack) != null;
+        // A missing key still returns a JsonObject wrapper from the indexer.
+        if (attributes.KeyExists(attributeKey)) return true;
+        if (stack is not ItemStack itemStack || !attributes.KeyExists(ARL_ATTRIBUTES_KEY)) return false;
+
+        return GetTypedAttribute(attributes, attributeKey, itemStack, Variants.FromStack(itemStack))?.Exists == true;
     }
 
     public static bool GetIsTrue(JsonObject attributes, string attributeKey, IItemStack? stack)
