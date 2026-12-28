@@ -196,6 +196,21 @@ internal class StackSimulator(CodeMatcher matcher, MethodBase originalMethod, Tr
         {
             UpdateStack();
 
+            if (Matcher.Opcode.FlowControl == FlowControl.Throw)
+            {
+                // There is no normal fall-through after throw or rethrow. An adjacent
+                // handler starts with a fresh stack (UpdateStack pushes the exception).
+                Matcher.Advance(1);
+                if (Matcher.IsValid && Matcher.Instruction.blocks.Any(block => block.blockType is
+                    ExceptionBlockType.BeginCatchBlock or ExceptionBlockType.BeginExceptFilterBlock or
+                    ExceptionBlockType.BeginFinallyBlock or ExceptionBlockType.BeginFaultBlock))
+                {
+                    Stack.Clear();
+                }
+                else if (!MoveToNextPath()) return;
+                continue;
+            }
+
             if(TrueFalseBranchCodes.Contains(Matcher.Opcode) || ComparitiveBranchCodes.Contains(Matcher.Opcode))
             {
                 var newPathPos = Matcher.Pos + 1;
